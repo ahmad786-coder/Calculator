@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A complete standard + scientific calculator built with pure HTML, CSS and JavaScript. History, memory, themes and full keyboard support — no dependencies, works offline.">
+  <title>Calculator — Standard &amp; Scientific</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232563eb'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3E%2B%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <header class="page-header">
+    <h1>Calculator</h1>
+    <p class="tagline">Standard &amp; scientific · history · memory · keyboard friendly</p>
+  </header>
+
+  <main class="layout">
+    <section class="calculator" aria-label="Calculator">
+      <!-- Display: previous expression, current entry/result, live preview -->
+      <div class="display">
+        <div class="display-top">
+          <span id="memory-indicator" class="memory-indicator" hidden aria-label="Memory in use">M</span>
+          <span id="display-expression" class="display-expression" aria-hidden="true">&nbsp;</span>
+        </div>
+        <div id="display-main" class="display-main" role="status" aria-label="Current value">0</div>
+        <div id="display-preview" class="display-preview" aria-hidden="true"></div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <button type="button" id="mode-toggle" class="tool-btn" aria-expanded="false" aria-controls="scientific-pad">Scientific</button>
+        <button type="button" id="angle-toggle" class="tool-btn" aria-label="Angle unit: degrees. Activate to switch.">DEG</button>
+        <button type="button" id="theme-toggle" class="tool-btn tool-btn-icon" aria-pressed="false" aria-label="Switch to dark theme">
+          <span class="theme-icon" aria-hidden="true">☾</span>
+        </button>
+      </div>
+
+      <!-- Memory row -->
+      <div class="memory-row" role="group" aria-label="Memory functions">
+        <button type="button" class="memory-btn" data-action="mc" aria-label="Memory clear">MC</button>
+        <button type="button" class="memory-btn" data-action="mr" aria-label="Memory recall">MR</button>
+        <button type="button" class="memory-btn" data-action="m-plus" aria-label="Add to memory">M+</button>
+        <button type="button" class="memory-btn" data-action="m-minus" aria-label="Subtract from memory">M−</button>
+      </div>
+
+      <div class="keypads">
+        <!-- Scientific pad (collapsible) -->
+        <div id="scientific-pad" class="pad scientific-pad" role="group" aria-label="Scientific functions" hidden>
+          <button type="button" class="key key-fn" data-fn="sin" aria-label="Sine">sin</button>
+          <button type="button" class="key key-fn" data-fn="cos" aria-label="Cosine">cos</button>
+          <button type="button" class="key key-fn" data-fn="tan" aria-label="Tangent">tan</button>
+          <button type="button" class="key key-fn" data-fn="ln" aria-label="Natural logarithm">ln</button>
+          <button type="button" class="key key-fn" data-fn="log" aria-label="Logarithm base 10">log</button>
+
+          <button type="button" class="key key-fn" data-fn="asin" aria-label="Inverse sine">sin⁻¹</button>
+          <button type="button" class="key key-fn" data-fn="acos" aria-label="Inverse cosine">cos⁻¹</button>
+          <button type="button" class="key key-fn" data-fn="atan" aria-label="Inverse tangent">tan⁻¹</button>
+          <button type="button" class="key key-fn" data-fn="sqrt" aria-label="Square root">√</button>
+          <button type="button" class="key key-fn" data-action="square" aria-label="Square">x²</button>
+
+          <button type="button" class="key key-fn" data-insert="π" aria-label="Pi">π</button>
+          <button type="button" class="key key-fn" data-insert="e" aria-label="Euler's number e">e</button>
+          <button type="button" class="key key-fn" data-insert="(" aria-label="Open parenthesis">(</button>
+          <button type="button" class="key key-fn" data-insert=")" aria-label="Close parenthesis">)</button>
+          <button type="button" class="key key-fn" data-insert="^" aria-label="Power">xʸ</button>
+
+          <button type="button" class="key key-fn" data-insert="!" aria-label="Factorial">x!</button>
+          <button type="button" class="key key-fn" data-action="reciprocal" aria-label="Reciprocal, 1 divided by x">1/x</button>
+          <button type="button" class="key key-fn" data-fn="abs" aria-label="Absolute value">|x|</button>
+          <button type="button" class="key key-fn" data-insert=" mod " aria-label="Modulo, remainder">mod</button>
+          <button type="button" class="key key-fn" data-insert="*10^" aria-label="Times ten to the power of">EXP</button>
+        </div>
+
+        <!-- Standard pad -->
+        <div class="pad standard-pad" role="group" aria-label="Standard keys">
+          <button type="button" class="key key-clear" data-action="clear" aria-label="All clear">AC</button>
+          <button type="button" class="key key-clear" data-action="backspace" aria-label="Delete last entry">⌫</button>
+          <button type="button" class="key key-op" data-insert="%" aria-label="Percent">%</button>
+          <button type="button" class="key key-op" data-insert="/" aria-label="Divide">÷</button>
+
+          <button type="button" class="key" data-insert="7">7</button>
+          <button type="button" class="key" data-insert="8">8</button>
+          <button type="button" class="key" data-insert="9">9</button>
+          <button type="button" class="key key-op" data-insert="*" aria-label="Multiply">×</button>
+
+          <button type="button" class="key" data-insert="4">4</button>
+          <button type="button" class="key" data-insert="5">5</button>
+          <button type="button" class="key" data-insert="6">6</button>
+          <button type="button" class="key key-op" data-insert="-" aria-label="Subtract">−</button>
+
+          <button type="button" class="key" data-insert="1">1</button>
+          <button type="button" class="key" data-insert="2">2</button>
+          <button type="button" class="key" data-insert="3">3</button>
+          <button type="button" class="key key-op" data-insert="+" aria-label="Add">+</button>
+
+          <button type="button" class="key" data-action="negate" aria-label="Toggle positive or negative">±</button>
+          <button type="button" class="key" data-insert="0">0</button>
+          <button type="button" class="key" data-insert="." aria-label="Decimal point">.</button>
+          <button type="button" class="key key-equals" data-action="equals" aria-label="Equals">=</button>
+        </div>
+      </div>
+
+      <p class="hint">Keyboard: digits, <kbd>+</kbd> <kbd>−</kbd> <kbd>*</kbd> <kbd>/</kbd> <kbd>%</kbd> <kbd>^</kbd> <kbd>(</kbd> <kbd>)</kbd> · <kbd>Enter</kbd> = equals · <kbd>⌫</kbd> delete · <kbd>Esc</kbd> clear</p>
+    </section>
+
+    <!-- History -->
+    <aside class="history" aria-label="Calculation history">
+      <div class="history-header">
+        <h2>History</h2>
+        <button type="button" id="clear-history" class="tool-btn" disabled>Clear history</button>
+      </div>
+      <p id="history-empty" class="history-empty">No calculations yet. Your results will appear here — click one to reuse it.</p>
+      <ul id="history-list" class="history-list"></ul>
+    </aside>
+  </main>
+
+  <footer class="page-footer">
+    <p>Built with pure HTML, CSS &amp; JavaScript — no libraries, works offline. Expressions are parsed safely, never <code>eval()</code>-ed.</p>
+  </footer>
+
+  <!-- Screen-reader announcements for results, errors and memory -->
+  <div id="live-region" class="visually-hidden" aria-live="polite"></div>
+
+  <noscript><p class="noscript">This calculator needs JavaScript enabled to run.</p></noscript>
+  <script src="app.js"></script>
+</body>
+</html>
