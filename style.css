@@ -1,0 +1,536 @@
+/* ==========================================================================
+   Calculator — style.css
+   Modern, responsive design driven by CSS variables.
+   Themes: [data-theme="light"] (default) and [data-theme="dark"] on <html>.
+   No external fonts or assets — works fully offline / from file://.
+   ========================================================================== */
+
+:root {
+  --bg: #eef1f7;
+  --bg-gradient: linear-gradient(135deg, #dbeafe 0%, #eef1f7 45%, #ede9fe 100%);
+  --surface: #ffffff;
+  --surface-muted: #f3f5fa;
+  --text: #111827;
+  --text-muted: #6b7280;
+  --border: #e2e6ef;
+  --key-bg: #f8fafc;
+  --key-bg-hover: #e8edf5;
+  --key-text: #111827;
+  --fn-bg: #eef2ff;
+  --fn-bg-hover: #dfe7fd;
+  --fn-text: #3730a3;
+  --op-bg: #e0eaff;
+  --op-bg-hover: #c9d8ff;
+  --op-text: #1d4ed8;
+  --clear-text: #dc2626;
+  --equals-bg: #2563eb;
+  --equals-bg-hover: #1d4ed8;
+  --equals-text: #ffffff;
+  --display-bg: #f8fafc;
+  --error-text: #dc2626;
+  --accent: #2563eb;
+  --focus-ring: #2563eb;
+  --shadow: 0 18px 45px rgba(15, 23, 42, 0.14), 0 4px 14px rgba(15, 23, 42, 0.08);
+  --radius: 20px;
+  --radius-key: 14px;
+}
+
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --bg-gradient: linear-gradient(135deg, #0b1120 0%, #111827 55%, #1e1b4b 100%);
+  --surface: #161e2e;
+  --surface-muted: #1d2739;
+  --text: #f3f4f6;
+  --text-muted: #9ca3af;
+  --border: #2a364d;
+  --key-bg: #1f2a3f;
+  --key-bg-hover: #2a3852;
+  --key-text: #f3f4f6;
+  --fn-bg: #232c47;
+  --fn-bg-hover: #2d3a5e;
+  --fn-text: #c7d2fe;
+  --op-bg: #1e3a5f;
+  --op-bg-hover: #274a78;
+  --op-text: #93c5fd;
+  --clear-text: #f87171;
+  --equals-bg: #2563eb;
+  --equals-bg-hover: #3b82f6;
+  --equals-text: #ffffff;
+  --display-bg: #0f172a;
+  --error-text: #f87171;
+  --accent: #60a5fa;
+  --focus-ring: #60a5fa;
+  --shadow: 0 18px 45px rgba(0, 0, 0, 0.5), 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg-gradient);
+  background-color: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 16px 20px;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* ---------- header / footer ---------- */
+
+.page-header {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: clamp(1.9rem, 5vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.tagline {
+  margin: 6px 0 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.page-footer {
+  margin-top: 24px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  max-width: 640px;
+}
+
+.page-footer code {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+/* ---------- layout ---------- */
+
+.layout {
+  display: flex;
+  gap: 20px;
+  align-items: stretch;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: 980px;
+}
+
+.calculator {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  width: min(430px, 100%);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+/* When the scientific pad is open on wide screens the card grows so both
+   pads sit side by side. */
+@media (min-width: 860px) {
+  .calculator:has(.scientific-pad:not([hidden])) {
+    width: min(720px, 100%);
+  }
+  .keypads {
+    display: flex;
+    gap: 14px;
+    align-items: start;
+  }
+  .scientific-pad {
+    flex: 1.25;
+  }
+  .standard-pad {
+    flex: 1;
+  }
+}
+
+/* ---------- display ---------- */
+
+.display {
+  background: var(--display-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-key);
+  padding: 14px 18px 10px;
+  text-align: right;
+  min-height: 118px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+
+.display-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 1.35em;
+}
+
+.memory-indicator {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  padding: 0 5px;
+  line-height: 1.5;
+}
+
+.display-expression {
+  flex: 1;
+  color: var(--text-muted);
+  font-size: 1rem;
+  white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.display-expression::-webkit-scrollbar {
+  display: none;
+}
+
+.display-main {
+  font-size: clamp(2rem, 8vw, 2.9rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  font-variant-numeric: tabular-nums;
+}
+.display-main::-webkit-scrollbar {
+  display: none;
+}
+.display-main.is-error {
+  color: var(--error-text);
+}
+
+.display-preview {
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  min-height: 1.4em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- toolbar & memory ---------- */
+
+.toolbar {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0 8px;
+}
+
+.tool-btn {
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--op-text);
+  background: var(--op-bg);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 7px 16px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.05s ease;
+}
+.tool-btn:hover:not(:disabled) {
+  background: var(--op-bg-hover);
+}
+.tool-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.tool-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tool-btn-icon {
+  margin-left: auto;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+}
+
+.memory-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.memory-btn {
+  flex: 1;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 0;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.memory-btn:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+.memory-btn:active {
+  transform: scale(0.97);
+}
+
+/* ---------- keypads ---------- */
+
+.pad {
+  display: grid;
+  gap: 10px;
+}
+
+.standard-pad {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.scientific-pad {
+  grid-template-columns: repeat(5, 1fr);
+  margin-bottom: 12px;
+}
+.scientific-pad[hidden] {
+  display: none;
+}
+
+@media (min-width: 860px) {
+  .scientific-pad {
+    margin-bottom: 0;
+  }
+}
+
+.key {
+  font: inherit;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--key-text);
+  background: var(--key-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-key);
+  padding: 16px 0;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.13s ease, transform 0.05s ease, box-shadow 0.13s ease;
+}
+.key:hover {
+  background: var(--key-bg-hover);
+}
+.key:active {
+  transform: scale(0.95);
+}
+
+.key-fn {
+  font-size: 0.98rem;
+  background: var(--fn-bg);
+  color: var(--fn-text);
+  border-color: transparent;
+  padding: 13px 0;
+}
+.key-fn:hover {
+  background: var(--fn-bg-hover);
+}
+
+.key-op {
+  background: var(--op-bg);
+  color: var(--op-text);
+  border-color: transparent;
+  font-size: 1.45rem;
+}
+.key-op:hover {
+  background: var(--op-bg-hover);
+}
+
+.key-clear {
+  color: var(--clear-text);
+  font-size: 1.15rem;
+}
+
+.key-equals {
+  background: var(--equals-bg);
+  color: var(--equals-text);
+  border-color: transparent;
+  font-size: 1.5rem;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+}
+.key-equals:hover {
+  background: var(--equals-bg-hover);
+}
+
+/* Visible focus for keyboard users on every interactive element. */
+button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.hint {
+  margin: 16px 0 0;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.9;
+}
+
+kbd {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.75rem;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+
+/* ---------- history ---------- */
+
+.history {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  width: min(320px, 100%);
+  display: flex;
+  flex-direction: column;
+  max-height: 720px;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.history-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.history-empty {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  margin: 4px 0;
+}
+
+.history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.history-item {
+  width: 100%;
+  font: inherit;
+  text-align: right;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: background-color 0.13s ease, border-color 0.13s ease;
+}
+.history-item:hover {
+  border-color: var(--accent);
+}
+
+.history-expression {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  word-break: break-all;
+}
+
+.history-result {
+  color: var(--text);
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  word-break: break-all;
+}
+
+/* ---------- helpers / small screens ---------- */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.noscript {
+  color: var(--error-text);
+  font-weight: 600;
+  margin-top: 16px;
+}
+
+@media (max-width: 560px) {
+  body {
+    padding: 18px 10px 14px;
+  }
+  .calculator,
+  .history {
+    padding: 14px;
+  }
+  .key {
+    padding: 14px 0;
+    font-size: 1.2rem;
+  }
+  .key-fn {
+    font-size: 0.88rem;
+    padding: 11px 0;
+  }
+  .pad {
+    gap: 8px;
+  }
+  .hint {
+    display: none; /* keyboard hint is noise on touch-first small screens */
+  }
+  .history {
+    max-height: 380px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
